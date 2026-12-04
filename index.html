@@ -141,6 +141,66 @@
       margin-top: 12px;
     }
 
+    .quick-search-form {
+      align-items: flex-end;
+    }
+
+    .quick-search-field {
+      display: grid;
+      gap: 5px;
+      text-align: left;
+      color: var(--text-sub);
+      font-size: 12px;
+    }
+
+    .quick-search-field input {
+      box-sizing: border-box;
+      min-width: 150px;
+      padding: 8px 10px;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      background: white;
+      color: var(--text-main);
+      font: inherit;
+    }
+
+    .cache-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 16px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(0, 0, 0, 0.1);
+      font-size: 13px;
+    }
+
+    .cache-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text-main);
+    }
+
+    .cache-controls button {
+      padding: 7px 11px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      border-radius: 8px;
+      background: white;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .cache-controls button:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+
+    #cacheStatus {
+      color: var(--text-sub);
+    }
+
     .query-form select,
     .query-form input[type="date"],
     .query-form button {
@@ -402,6 +462,68 @@
       color: var(--text-sub);
     }
 
+    .map-mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+      margin-top: 12px;
+      padding: 3px;
+      border-radius: 9px;
+      background: rgba(0, 0, 0, 0.07);
+    }
+
+    .map-mode-switch button {
+      min-height: 34px;
+      padding: 6px 8px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .map-mode-switch button.active {
+      background: #fff;
+      color: var(--text-main);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    .heatmap-legend {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 8px;
+      color: var(--text-sub);
+      font-size: 11px;
+    }
+
+    .heatmap-legend-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #c5162e;
+      animation: heatPulse 1.1s ease-in-out infinite;
+      flex: none;
+    }
+
+    .leaflet-pane path.high-pixel-pulse {
+      animation: heatPulse 1.1s ease-in-out infinite;
+    }
+
+    @keyframes heatPulse {
+      0%, 100% {
+        opacity: 1;
+        filter: drop-shadow(0 0 1px rgba(197, 22, 46, 0.35));
+      }
+
+      50% {
+        opacity: 0.42;
+        filter: drop-shadow(0 0 7px rgba(255, 48, 78, 0.95));
+      }
+    }
+
     .back-btn {
       border-radius: 10px;
       margin-top: 12px;
@@ -660,6 +782,20 @@
         min-width: unset;
       }
 
+      .quick-search-field {
+        width: 100%;
+        max-width: 276px;
+      }
+
+      .quick-search-field input {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .cache-controls {
+        flex-direction: column;
+      }
+
       .list-header,
       .list-item {
         grid-template-columns: 50px 1fr 100px;
@@ -749,11 +885,11 @@
           <option value="range">China and surrounding areas (中国及周围地区)</option>
           <option value="world">World (世界)</option>
         </select>
-          <select id="queryType" onchange="document.getElementById('queryDate').value = ''; filterAndRenderChips();">
+          <select id="queryType" onchange="document.getElementById('queryDate').value = ''; initializeQuickSearchDates(); filterAndRenderChips();">
           <option value="alliances">Alliances (联盟)</option>
           <option value="players">Players (玩家)</option>
         </select>
-        <select id="queryRange" onchange="filterAndRenderChips()">
+        <select id="queryRange" onchange="initializeQuickSearchDates(); filterAndRenderChips()">
           <option value="today">Daily (当天)</option>
           <option value="all-time">All-Time (历史总计)</option>
         </select>
@@ -762,9 +898,17 @@
       </div>
 
       <!-- ID快速搜索区域 -->
-      <div class="query-form" style="margin-top: 16px; border-top: 1px dashed rgba(0,0,0,0.1); padding-top: 16px;">
-        <input type="text" id="quickSearchId" placeholder="输入ID快速查找日期..." style="flex: 1; max-width: 200px;" />
-        <button onclick="quickSearchById()" style="background: #34C759;">🔍 查找日期</button>
+      <div class="query-form quick-search-form" style="margin-top: 16px; border-top: 1px dashed rgba(0,0,0,0.1); padding-top: 16px;">
+        <input type="text" id="quickSearchId" data-i18n-placeholder="quick_id_ph" placeholder="输入ID快速查找日期..." style="flex: 1; max-width: 200px;" />
+        <label class="quick-search-field">
+          <span data-i18n="date_from">开始日期</span>
+          <input type="date" id="quickSearchFrom" data-i18n-aria-label="date_from" />
+        </label>
+        <label class="quick-search-field">
+          <span data-i18n="date_to">结束日期</span>
+          <input type="date" id="quickSearchTo" data-i18n-aria-label="date_to" />
+        </label>
+        <button id="quickSearchBtn" onclick="quickSearchById()" style="background: #16835d;" data-i18n="quick_search">查找日期</button>
       </div>
 
       <!-- 快速搜索结果区域 -->
@@ -779,6 +923,17 @@
         <div class="file-chips" id="fileChips">
         </div>
       </div>
+
+      <div class="cache-controls">
+        <label class="cache-toggle">
+          <input type="checkbox" id="cacheEnabled" checked />
+          <span data-i18n="cache_enable">缓存查询数据</span>
+        </label>
+        <button id="exportCacheBtn" type="button" onclick="exportCache()" data-i18n="cache_export">导出缓存</button>
+        <button id="importCacheBtn" type="button" onclick="document.getElementById('cacheFileInput').click()" data-i18n="cache_import">导入缓存</button>
+        <input type="file" id="cacheFileInput" accept=".json,application/json" hidden />
+        <span id="cacheStatus" aria-live="polite"></span>
+      </div>
     </div>
 
     <div id="status-msg" style="text-align:center; color: var(--text-sub); margin-bottom: 12px; min-height: 20px;">
@@ -787,7 +942,7 @@
     <div class="controls" id="controls">
       <input type="text" id="searchInput" data-i18n-placeholder="search_ph" placeholder="Search by Name or ID..." />
       <button onclick="performSearch()" data-i18n="btn_search">Search</button>
-      <button onclick="document.getElementById('searchInput').value = ''; renderList(fullData.slice(0,100))"
+      <button onclick="document.getElementById('searchInput').value = ''; performSearch()"
         class="secondary" data-i18n="btn_reset">Reset</button>
     </div>
 
@@ -826,25 +981,26 @@
         <div class="map-overlay glass">
           <div class="map-title" id="mapTitle">Loading...</div>
           <div class="map-stat" id="mapStats">Points: 0</div>
+          <div class="map-mode-switch" role="group" data-i18n-aria-label="heatmap_mode_label" aria-label="Heatmap display mode">
+            <button id="pointsModeBtn" type="button" class="active" aria-pressed="true" onclick="setHeatmapMode('points')" data-i18n="heatmap_points">区块点</button>
+            <button id="densityModeBtn" type="button" aria-pressed="false" onclick="setHeatmapMode('density')" data-i18n="heatmap_density">密度底色</button>
+          </div>
+          <div class="heatmap-legend">
+            <span class="heatmap-legend-swatch" aria-hidden="true"></span>
+            <span data-i18n="high_pixel_legend">100,000+ 像素</span>
+          </div>
           <div style="margin-top: 10px; font-size: 13px; color: var(--text-sub); display: flex; align-items: center; gap: 8px;">
             <span data-i18n="layer_label">底图选择:</span>
             <select id="tileLayerSelect" onchange="switchTileLayer()" style="flex: 1; padding: 4px 8px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.1); background: white; font-size: 13px;">
+              <option value="amapClean">高德矢量图 (无标注)</option>
               <option value="amapVec">高德矢量图 (含道路POI)</option>
               <option value="amapSat">高德影像底图 (无字卫星)</option>
-	 	<option value="cartoLight">CARTO Light (浅色)</option>
-              <option value="cartoDark">CARTO Dark (深色)</option>
               <option value="esriSat">Esri World Imagery (全球影像)</option>
             </select>
           </div>
-          <div style="margin-top: 10px; font-size: 13px; color: var(--text-sub); display: flex; align-items: center; gap: 8px;">
-            <span data-i18n="radius_label">热力半径:</span>
-            <input type="range" id="radiusRange" min="5" max="80" value="30" style="flex: 1; accent-color: var(--primary);" oninput="updateHeatmapParams()">
-            <span id="radiusValue" style="font-family: 'SF Mono', monospace; min-width: 24px;">30</span>
-          </div>
-          <div style="margin-top: 8px; font-size: 13px; color: var(--text-sub); display: flex; align-items: center; gap: 8px;">
-            <span data-i18n="contrast_label">对比度:</span>
-            <input type="range" id="contrastRange" min="0.5" max="3" step="0.1" value="1" style="flex: 1; accent-color: var(--primary);" oninput="updateHeatmapParams()">
-            <span id="contrastValue" style="font-family: 'SF Mono', monospace; min-width: 24px;">1.0</span>
+          <div style="margin-top: 10px; font-size: 13px; color: var(--text-sub); display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <span data-i18n="heatmap_auto">缩放自适应</span>
+            <span id="heatmapAutoValue" style="font-family: 'SF Mono', monospace;">-- px</span>
           </div>
           <button class="back-btn" onclick="hideMap()" data-i18n="btn_back">← Back to List</button>
         </div>
@@ -879,26 +1035,150 @@
       });
     }
 
-    async function getCachedZip(filename) {
+    async function getCachedDataset(filename) {
       const db = await openDB();
       return new Promise((resolve, reject) => {
         const transaction = db.transaction([STORE_NAME], 'readonly');
         const store = transaction.objectStore(STORE_NAME);
         const request = store.get(filename);
-        request.onsuccess = () => resolve(request.result ? request.result.data : null);
+        request.onsuccess = () => resolve(request.result || null);
         request.onerror = () => reject(request.error);
       });
     }
 
-    async function cacheZip(filename, data) {
+    async function cacheDataset(filename, data, kind) {
       const db = await openDB();
       return new Promise((resolve, reject) => {
         const transaction = db.transaction([STORE_NAME], 'readwrite');
         const store = transaction.objectStore(STORE_NAME);
-        const request = store.put({ filename, data, timestamp: Date.now() });
-        request.onsuccess = () => resolve();
+        const request = store.put({ filename, data, kind, timestamp: Date.now() });
+        transaction.oncomplete = () => resolve();
+        request.onerror = () => reject(request.error);
+        transaction.onerror = () => reject(transaction.error);
+      });
+    }
+
+    async function getAllCachedDatasets() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction([STORE_NAME], 'readonly');
+        const request = transaction.objectStore(STORE_NAME).getAll();
+        request.onsuccess = () => resolve(request.result || []);
         request.onerror = () => reject(request.error);
       });
+    }
+
+    function isCacheEnabled() {
+      return document.getElementById('cacheEnabled').checked;
+    }
+
+    function cacheStatusText(count) {
+      return count ? t('cache_count', { n: count }) : t('cache_empty');
+    }
+
+    async function refreshCacheStatus() {
+      try {
+        document.getElementById('cacheStatus').textContent = cacheStatusText((await getAllCachedDatasets()).length);
+      } catch (error) {
+        document.getElementById('cacheStatus').textContent = t('cache_error');
+      }
+    }
+
+    function bytesToBase64(value) {
+      const bytes = value instanceof Uint8Array
+        ? value
+        : value instanceof ArrayBuffer
+          ? new Uint8Array(value)
+          : ArrayBuffer.isView(value)
+            ? new Uint8Array(value.buffer, value.byteOffset, value.byteLength)
+            : Uint8Array.from(value || []);
+      let binary = '';
+      const chunkSize = 0x8000;
+      for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+        binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    function base64ToBytes(value) {
+      const binary = atob(value);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes;
+    }
+
+    async function exportCache() {
+      const button = document.getElementById('exportCacheBtn');
+      button.disabled = true;
+      try {
+        const records = await getAllCachedDatasets();
+        const entries = await Promise.all(records.map(async record => {
+          const kind = record.kind || (record.filename.endsWith('.zip') ? 'zip' : 'json');
+          if (kind === 'zip') {
+            const data = record.data instanceof Blob ? await record.data.arrayBuffer() : record.data;
+            return { filename: record.filename, kind, encoding: 'base64', data: bytesToBase64(data) };
+          }
+          return {
+            filename: record.filename,
+            kind: 'json',
+            encoding: 'text',
+            data: typeof record.data === 'string' ? record.data : JSON.stringify(record.data)
+          };
+        }));
+        const backup = {
+          format: 'WplaceAnalyticsCache',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          entries
+        };
+        const blob = new Blob([JSON.stringify(backup)], { type: 'application/json' });
+        const link = document.createElement('a');
+        const downloadUrl = URL.createObjectURL(blob);
+        link.href = downloadUrl;
+        link.download = `wplace-cache-${new Date().toISOString().slice(0, 10)}.json`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+        document.getElementById('cacheStatus').textContent = t('cache_export_done', { n: entries.length });
+      } catch (error) {
+        console.error('Cache export failed:', error);
+        document.getElementById('cacheStatus').textContent = t('cache_error');
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    function isValidCacheFilename(filename) {
+      return /^(?:(?:data\/|World\/)?wplace_(?:players|alliances)_(?:today|all-time)_\d{8}\.(?:json|zip)|uploads\/[A-Za-z0-9_-]{8,80}\.json)$/.test(filename);
+    }
+
+    async function importCacheFile(file) {
+      const input = document.getElementById('cacheFileInput');
+      if (!file) return;
+      try {
+        const backup = JSON.parse(await file.text());
+        if (backup.format !== 'WplaceAnalyticsCache' || backup.version !== 1 || !Array.isArray(backup.entries)) {
+          throw new Error('Unsupported cache backup');
+        }
+        let imported = 0;
+        for (const entry of backup.entries) {
+          if (!entry || !isValidCacheFilename(entry.filename)) continue;
+          if (entry.kind === 'zip' && entry.filename.endsWith('.zip') && entry.encoding === 'base64' && typeof entry.data === 'string') {
+            await cacheDataset(entry.filename, base64ToBytes(entry.data), 'zip');
+            imported++;
+          } else if (entry.kind === 'json' && entry.filename.endsWith('.json') && entry.encoding === 'text' && typeof entry.data === 'string') {
+            JSON.parse(entry.data);
+            await cacheDataset(entry.filename, entry.data, 'json');
+            imported++;
+          }
+        }
+        await refreshCacheStatus();
+        document.getElementById('cacheStatus').textContent = t('cache_import_done', { n: imported });
+      } catch (error) {
+        console.error('Cache import failed:', error);
+        document.getElementById('cacheStatus').textContent = t('cache_error');
+      } finally {
+        input.value = '';
+      }
     }
 
     // 进度条控制
@@ -1001,6 +1281,28 @@
         upload_sub: "支持 .json 格式",
         query_main: "查询历史数据",
         query_sub: "选择日期、类型和范围",
+        quick_id_ph: "输入ID查找活动日期",
+        quick_search: "查找日期",
+        date_from: "开始日期",
+        date_to: "结束日期",
+        cache_enable: "缓存查询数据",
+        cache_export: "导出缓存",
+        cache_import: "导入缓存",
+        cache_empty: "暂无缓存",
+        cache_count: "缓存 {n} 项",
+        cache_export_done: "已导出 {n} 项",
+        cache_import_done: "已导入 {n} 项",
+        cache_error: "缓存操作失败",
+        quick_searching: "正在搜索日期...",
+        quick_no_result: "该日期范围内未找到此 ID",
+        quick_search_failed: "搜索失败",
+        heatmap_mode_label: "热力图显示模式",
+        heatmap_points: "区块点",
+        heatmap_density: "密度底色",
+        heatmap_auto: "缩放自适应",
+        high_pixel_legend: "100,000+ 像素",
+        density_aggregate: "聚合网格 {size}",
+        density_regions: "合并区块: {n}",
         server_files: "可用历史数据:",
         btn_query: "查询",
         search_ph: "输入名称或ID搜索...",
@@ -1010,8 +1312,6 @@
         btn_whole_map: "🌐 查看全区域热力图",
         btn_back: "← 返回列表",
         layer_label: "底图选择:",
-        radius_label: "热力半径:",
-        contrast_label: "对比度:",
         col_rank: "排名",
         col_name: "联盟/玩家名称",
         col_pixels: "像素数",
@@ -1033,6 +1333,7 @@
         file_list_error: "无法加载历史文件列表",
         snapshot: "快照",
         data_not_found: "暂无该范围下的快照数据，可以清空日期选项以查看可用数据",
+        upload_cache_failed: "上传数据无法保存到浏览器，刷新后无法通过链接恢复",
         progress_loading: "加载中...",
         progress_json: "加载 JSON 数据...",
         progress_check_cache: "检查缓存...",
@@ -1048,6 +1349,28 @@
         upload_sub: "Supports .json format",
         query_main: "Query Historical Data",
         query_sub: "Select date, type and range",
+        quick_id_ph: "Find activity dates by ID",
+        quick_search: "Find dates",
+        date_from: "From",
+        date_to: "To",
+        cache_enable: "Cache queried data",
+        cache_export: "Export cache",
+        cache_import: "Import cache",
+        cache_empty: "No cached data",
+        cache_count: "{n} cached items",
+        cache_export_done: "Exported {n} items",
+        cache_import_done: "Imported {n} items",
+        cache_error: "Cache operation failed",
+        quick_searching: "Searching dates...",
+        quick_no_result: "No activity found for this ID in the selected dates",
+        quick_search_failed: "Search failed",
+        heatmap_mode_label: "Heatmap display mode",
+        heatmap_points: "Region points",
+        heatmap_density: "Density",
+        heatmap_auto: "Auto scale",
+        high_pixel_legend: "100,000+ pixels",
+        density_aggregate: "Grid {size}",
+        density_regions: "Merged regions: {n}",
         server_files: "Available Data:",
         btn_query: "Query",
         search_ph: "Search by Name or ID...",
@@ -1057,8 +1380,6 @@
         btn_whole_map: "🌐 View Whole Map",
         btn_back: "← Back to List",
         layer_label: "Map API:",
-        radius_label: "Radius:",
-        contrast_label: "Contrast:",
         col_rank: "Rank",
         col_name: "Alliance/Player Name",
         col_pixels: "Pixels",
@@ -1079,6 +1400,7 @@
         file_list_error: "Could not load file list",
         snapshot: "snapshot",
         data_not_found: "No snapshot data is available for this period. Clear the date filter to view available data.",
+        upload_cache_failed: "The upload could not be saved locally, so its link will not survive a refresh",
         progress_loading: "Loading...",
         progress_json: "Loading JSON data...",
         progress_check_cache: "Checking cache...",
@@ -1091,18 +1413,90 @@
 
     let currentLang = navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en';
     let fullData = [];
+    let currentDatasetKey = null;
+    let currentDatasetScope = 'range';
+    let currentRouteEntry = null;
     let mapInstance = null;
     let heatLayer = null;
+    let currentHeatmapMode = 'points';
     let currentTileLayer = null;
-    let currentHeatData = [];
+    let currentRegionPoints = [];
+    let currentInteractiveMarkers = [];
+    let currentDensityLayer = null;
     let currentRawPlaces = null;
-    let currentMaxP = 0;
+    let currentMaxPixelCount = 0;
+    let currentTileLayerName = 'amapClean';
     let contextMenuLoc = { lat: 0, lng: 0 };
 
     function t(key, params = {}) {
       let str = resources[currentLang][key] || key;
       for (let k in params) str = str.replace(`{${k}}`, params[k]);
       return str;
+    }
+
+    function parseRouteState() {
+      const params = new URLSearchParams(window.location.search);
+      const dataset = params.get('dataset');
+      if (!dataset || !isValidCacheFilename(dataset)) return null;
+      const inferredScope = dataset.startsWith('World/')
+        ? 'world'
+        : dataset.startsWith('uploads/')
+          ? 'upload'
+          : 'range';
+      const requestedScope = params.get('scope');
+      const scope = ['range', 'world', 'upload'].includes(requestedScope) ? requestedScope : inferredScope;
+      const entry = params.get('entry');
+      const view = params.get('view') === 'map' && (entry === 'all' || (entry && entry.length <= 64))
+        ? 'map'
+        : 'list';
+      const layer = ['amapClean', 'amapVec', 'amapSat', 'esriSat'].includes(params.get('layer'))
+        ? params.get('layer')
+        : 'amapClean';
+      const zoom = Number(params.get('zoom'));
+      const lat = Number(params.get('lat'));
+      const lng = Number(params.get('lng'));
+      return {
+        dataset,
+        scope,
+        view,
+        entry: view === 'map' ? entry : null,
+        mode: params.get('mode') === 'density' ? 'density' : 'points',
+        layer,
+        zoom: Number.isFinite(zoom) ? Math.max(2, Math.min(18, zoom)) : null,
+        lat: Number.isFinite(lat) && Math.abs(lat) <= 90 ? lat : null,
+        lng: Number.isFinite(lng) && Math.abs(lng) <= 180 ? lng : null,
+        query: (params.get('q') || '').slice(0, 100)
+      };
+    }
+
+    function writeRouteState(view = 'list', method = 'push') {
+      if (!currentDatasetKey) return;
+      const params = new URLSearchParams();
+      params.set('dataset', currentDatasetKey);
+      params.set('scope', currentDatasetScope);
+      params.set('view', view);
+      const query = document.getElementById('searchInput').value.trim();
+      if (query) params.set('q', query);
+
+      if (view === 'map' && currentRouteEntry !== null) {
+        params.set('entry', currentRouteEntry);
+        params.set('mode', currentHeatmapMode);
+        params.set('layer', document.getElementById('tileLayerSelect').value);
+        if (mapInstance) {
+          const center = mapInstance.getCenter();
+          params.set('zoom', mapInstance.getZoom().toFixed(2));
+          params.set('lat', center.lat.toFixed(5));
+          params.set('lng', center.lng.toFixed(5));
+        }
+      }
+
+      const queryString = params.toString();
+      const nextUrl = `${window.location.pathname}${queryString ? `?${queryString}` : ''}${window.location.hash}`;
+      window.history[`${method}State`]({ wplaceRoute: true }, '', nextUrl);
+    }
+
+    function clearRouteState(method = 'push') {
+      window.history[`${method}State`]({}, '', `${window.location.pathname}${window.location.hash}`);
     }
 
     function applyLanguage() {
@@ -1112,15 +1506,46 @@
       document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
         el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
       });
+      document.querySelectorAll('[data-i18n-aria-label]').forEach(el => {
+        el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria-label')));
+      });
     }
 
     // 页面初始化
     window.addEventListener('DOMContentLoaded', () => {
       applyLanguage();
+      try {
+        const savedCachePreference = localStorage.getItem('wplaceCacheEnabled');
+        if (savedCachePreference !== null) {
+          document.getElementById('cacheEnabled').checked = savedCachePreference === 'true';
+        }
+      } catch (error) {
+        console.warn('Could not read cache preference:', error);
+      }
+      document.getElementById('cacheEnabled').addEventListener('change', event => {
+        try {
+          localStorage.setItem('wplaceCacheEnabled', String(event.target.checked));
+        } catch (error) {
+          console.warn('Could not save cache preference:', error);
+        }
+      });
+      document.getElementById('cacheFileInput').addEventListener('change', event => {
+        importCacheFile(event.target.files[0]);
+      });
+      document.getElementById('quickSearchId').addEventListener('keypress', event => {
+        if (event.key === 'Enter') quickSearchById();
+      });
+      document.getElementById('quickSearchFrom').addEventListener('input', () => { quickSearchDateRangeCustomized = true; });
+      document.getElementById('quickSearchTo').addEventListener('input', () => { quickSearchDateRangeCustomized = true; });
+      refreshCacheStatus();
       loadFileList();
+      restoreRouteFromLocation();
     });
 
+    window.addEventListener('popstate', () => restoreRouteFromLocation());
+
     let allServerFiles = []; // 存储从服务器获取的所有文件名
+    let quickSearchDateRangeCustomized = false;
 
     // 修改初始化加载函数
     async function loadFileList() {
@@ -1129,11 +1554,50 @@
         if (!res.ok) return;
 
         allServerFiles = await res.json();
+        initializeQuickSearchDates();
         // 初始加载时执行一次筛选
         filterAndRenderChips();
       } catch (e) {
         console.log("无法加载文件列表", e);
       }
+    }
+
+    function getSnapshotInfo(filename, scope) {
+      const pattern = scope === 'world'
+        ? /World\/wplace_(players|alliances)_(today|all-time)_(\d{8})\.zip$/
+        : /data\/wplace_(players|alliances)_(today|all-time)_(\d{8})\.json$/;
+      const match = filename.match(pattern);
+      if (!match) return null;
+      const rawDate = match[3];
+      return {
+        type: match[1],
+        range: match[2],
+        rawDate,
+        date: `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`
+      };
+    }
+
+    function initializeQuickSearchDates() {
+      const fromInput = document.getElementById('quickSearchFrom');
+      const toInput = document.getElementById('quickSearchTo');
+      if (quickSearchDateRangeCustomized) return;
+      const scope = document.getElementById('scopeType').value;
+      const type = document.getElementById('queryType').value;
+      const range = document.getElementById('queryRange').value;
+      const dates = allServerFiles
+        .map(filename => getSnapshotInfo(filename, scope))
+        .filter(info => info && info.type === type && info.range === range)
+        .map(info => info.date)
+        .sort();
+      if (!dates.length) {
+        fromInput.value = '';
+        toInput.value = '';
+        return;
+      }
+      const latest = new Date(`${dates[dates.length - 1]}T00:00:00Z`);
+      latest.setUTCDate(latest.getUTCDate() - 29);
+      fromInput.value = latest.toISOString().slice(0, 10);
+      toInput.value = dates[dates.length - 1];
     }
 
     // 新增：处理作用域切换
@@ -1145,6 +1609,7 @@
       if (img && img.complete && img.naturalHeight !== 0) {
         rangeCard.style.display = 'block';
       }
+      initializeQuickSearchDates();
       filterAndRenderChips();
     }
 
@@ -1240,89 +1705,63 @@
 
       const scope = document.getElementById('scopeType').value;
       const type = document.getElementById('queryType').value;
-      
-      // 只显示当天的数据
-      showProgress(currentLang === 'zh' ? '正在搜索日期...' : 'Searching dates...');
-      
+      const range = document.getElementById('queryRange').value;
+      const fromDate = document.getElementById('quickSearchFrom').value;
+      const toDate = document.getElementById('quickSearchTo').value;
+      if (fromDate && toDate && fromDate > toDate) {
+        alert(currentLang === 'zh' ? '开始日期不能晚于结束日期' : 'Start date must not be after end date');
+        return;
+      }
+
+      const button = document.getElementById('quickSearchBtn');
+      button.disabled = true;
+      showProgress(t('quick_searching'));
       try {
-        // 获取所有当天的文件列表
-        let todayFiles = allServerFiles.filter(filename => {
-          if (scope === 'world') {
-            const match = filename.match(/World\/wplace_([^_]+)_([^_]+)_(\d{8})\.zip$/);
-            return match && match[1] === type && match[2] === 'today';
-          } else {
-            const match = filename.match(/data\/wplace_([^_]+)_([^_]+)_(\d{8})\.json$/);
-            return match && match[1] === type && match[2] === 'today';
-          }
-        });
-
-        // 按日期排序（从新到旧）
-        todayFiles.sort((a, b) => {
-          const dateA = a.match(/(\d{8})\.(json|zip)$/)[1];
-          const dateB = b.match(/(\d{8})\.(json|zip)$/)[1];
-          return dateB.localeCompare(dateA);
-        });
-
+        const files = allServerFiles
+          .map(filename => ({ filename, info: getSnapshotInfo(filename, scope) }))
+          .filter(({ info }) => info &&
+            info.type === type &&
+            info.range === range &&
+            (!fromDate || info.date >= fromDate) &&
+            (!toDate || info.date <= toDate))
+          .sort((a, b) => b.info.rawDate.localeCompare(a.info.rawDate));
         const foundDates = [];
+        let nextFile = 0;
         let searchedCount = 0;
-
-        // 逐个检查文件是否包含该ID
-        for (const filename of todayFiles) {
-          searchedCount++;
-          updateProgress((searchedCount / todayFiles.length) * 100);
-          
-          try {
-            let data;
-            if (filename.endsWith('.zip')) {
-              // 世界模式：需要下载并解压
-              const fullUrl = filename.startsWith('http') ? filename : `https://raw.githubusercontent.com/lin-alg/Wplace_Pumpkin/main/${filename}`;
-              const response = await fetch(fullUrl);
-              const zipData = await response.arrayBuffer();
-              const JSZip = window.JSZip || await loadJSZip();
-              const zip = await JSZip.loadAsync(zipData);
-              const jsonFiles = Object.keys(zip.files).filter(name => name.endsWith('.json'));
-              if (jsonFiles.length > 0) {
-                const content = await zip.files[jsonFiles[0]].async('text');
-                data = JSON.parse(content);
-              }
-            } else {
-              // JSON模式：直接加载
-              const response = await fetch(filename);
-              data = await response.json();
-            }
-
-            // 检查是否包含该ID
-            if (data && data[searchId]) {
-              // 提取日期
-              const dateMatch = filename.match(/(\d{8})\.(json|zip)$/);
-              if (dateMatch) {
-                const dateStr = dateMatch[1];
-                const formattedDate = `${dateStr.slice(0, 4)}-${dateStr.slice(4, 6)}-${dateStr.slice(6, 8)}`;
+        const concurrency = scope === 'world' ? 2 : 4;
+        const workers = Array.from({ length: Math.min(concurrency, files.length) }, async () => {
+          while (nextFile < files.length) {
+            const { filename, info } = files[nextFile++];
+            try {
+              const data = await fetchDatasetData(filename, scope, isCacheEnabled());
+              if (data && data[searchId]) {
                 foundDates.push({
-                  date: formattedDate,
-                  filename: filename,
-                  pixels: data[searchId].totalPixelsPainted || 0
+                  date: info.date,
+                  filename,
+                  pixels: Number(data[searchId].totalPixelsPainted) || 0
                 });
               }
+            } catch (error) {
+              console.error(`Error loading ${filename}:`, error);
+            } finally {
+              searchedCount++;
+              updateProgress(files.length ? (searchedCount / files.length) * 100 : 100);
             }
-          } catch (err) {
-            console.error(`Error loading ${filename}:`, err);
           }
-        }
+        });
+        await Promise.all(workers);
 
         hideProgress();
 
-        // 显示结果
         const resultsContainer = document.getElementById('quickSearchResults');
         const chipsContainer = document.getElementById('quickSearchChips');
-        
+        chipsContainer.innerHTML = '';
         if (foundDates.length === 0) {
-          alert(currentLang === 'zh' ? `未找到ID为 ${searchId} 的活动记录` : `No activity found for ID ${searchId}`);
-          resultsContainer.style.display = 'none';
+          resultsContainer.style.display = 'block';
+          chipsContainer.innerHTML = `<div style="grid-column:1/-1; color:#999; font-size:12px; padding:10px;">${t('quick_no_result')}</div>`;
         } else {
           resultsContainer.style.display = 'block';
-          chipsContainer.innerHTML = '';
-          
+          foundDates.sort((a, b) => b.date.localeCompare(a.date));
           foundDates.forEach(item => {
             const chip = document.createElement('div');
             chip.className = 'file-chip';
@@ -1331,10 +1770,8 @@
               <span class="chip-info">像素数: ${item.pixels.toLocaleString()}</span>
             `;
             chip.onclick = () => {
-              // 设置日期并加载数据
               document.getElementById('queryDate').value = item.date;
               loadDataFromUrl(item.filename, scope);
-              // 隐藏快速搜索结果
               resultsContainer.style.display = 'none';
             };
             chipsContainer.appendChild(chip);
@@ -1343,131 +1780,135 @@
       } catch (err) {
         hideProgress();
         console.error('Quick search error:', err);
-        alert(currentLang === 'zh' ? '搜索失败: ' + err.message : 'Search failed: ' + err.message);
+        alert(`${t('quick_search_failed')}: ${err.message}`);
+      } finally {
+        button.disabled = false;
+        refreshCacheStatus();
       }
+    }
+
+    async function fetchDatasetData(filename, scope, shouldCache = isCacheEnabled(), onProgress = () => {}) {
+      const isZip = filename.endsWith('.zip');
+      let cached = null;
+      try {
+        cached = await getCachedDataset(filename);
+        if (!cached && isZip) cached = await getCachedDataset(filename.split('/').pop());
+      } catch (error) {
+        console.warn('Could not read dataset cache:', error);
+      }
+
+      if (cached) {
+        onProgress('cache', 45);
+        const value = cached.data;
+        if (isZip) {
+          const zipData = value instanceof Blob ? await value.arrayBuffer() : value;
+          return unzipFile(zipData);
+        }
+        return typeof value === 'string' ? JSON.parse(value) : value;
+      }
+      if (filename.startsWith('uploads/')) {
+        throw new Error('Uploaded dataset is not available in this browser cache');
+      }
+
+      onProgress('download', 10);
+      const fullUrl = isZip && !filename.startsWith('http')
+        ? `https://raw.githubusercontent.com/lin-alg/Wplace_Pumpkin/main/${filename}`
+        : filename;
+      const response = await fetch(fullUrl);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const rawData = await response.arrayBuffer();
+      onProgress(isZip ? 'unzip' : 'download', 75);
+
+      let json;
+      if (isZip) {
+        json = await unzipFile(rawData);
+      } else {
+        json = JSON.parse(new TextDecoder().decode(rawData));
+      }
+
+      if (shouldCache) {
+        try {
+          await cacheDataset(filename, isZip ? new Uint8Array(rawData) : new TextDecoder().decode(rawData), isZip ? 'zip' : 'json');
+        } catch (error) {
+          console.warn('Could not write dataset cache:', error);
+        }
+      }
+      onProgress('done', 100);
+      return json;
     }
 
     // 通用的 URL 数据加载函数
-    async function loadDataFromUrl(url, scope = 'range') {
+    async function loadDataFromUrl(url, scope = 'range', options = {}) {
       try {
-        if (scope === 'world' && url.endsWith('.zip')) {
-          // 世界模式：加载 zip 文件
-          await loadWorldZipData(url);
-        } else {
-          // 图中选区模式：加载 JSON 文件
-          showProgress(t('progress_json'));
-          document.getElementById('status-msg').innerText = t('msg_loading') + ` (${url})`;
-
-          const response = await fetch(url);
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-          const reader = response.body.getReader();
-          const contentLength = +response.headers.get('Content-Length');
-
-          let receivedLength = 0;
-          let chunks = [];
-
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-
-            chunks.push(value);
-            receivedLength += value.length;
-
-            if (contentLength) {
-              updateProgress((receivedLength / contentLength) * 100);
-            }
-          }
-
-          const blob = new Blob(chunks);
-          const text = await blob.text();
-          const json = JSON.parse(text);
-
-          hideProgress();
-          processData(json);
-        }
+        document.getElementById('status-msg').innerText = t('msg_loading') + ` (${url})`;
+        showProgress(t('progress_check_cache'));
+        const data = await fetchDatasetData(url, scope, isCacheEnabled(), (phase, percent) => {
+          const title = phase === 'cache'
+            ? t('progress_from_cache')
+            : phase === 'unzip'
+              ? t('progress_unzip')
+              : phase === 'download'
+                ? t('progress_download')
+                : t('progress_loading');
+          document.getElementById('progressTitle').textContent = title;
+          updateProgress(percent);
+        });
+        hideProgress();
+        currentDatasetKey = url;
+        currentDatasetScope = scope;
+        currentRouteEntry = null;
+        processData(data);
+        if (options.pushHistory !== false) writeRouteState('list', options.replaceHistory ? 'replace' : 'push');
+        return true;
       } catch (err) {
         hideProgress();
         document.getElementById('status-msg').innerText = t('msg_error') + `: ` + err.message;
         console.error(err);
+        return false;
+      } finally {
+        refreshCacheStatus();
       }
     }
 
-    // 加载世界模式的 zip 数据
-    async function loadWorldZipData(url) {
-      try {
-        showProgress(t('progress_check_cache'));
+    async function restoreRouteFromLocation() {
+      const route = parseRouteState();
+      if (!route) {
+        if (currentDatasetKey) goHome(false);
+        return;
+      }
 
-        // 从 URL 提取文件名
-        const filename = url.split('/').pop();
+      if (currentDatasetKey !== route.dataset || !fullData.length) {
+        const loaded = await loadDataFromUrl(route.dataset, route.scope, { pushHistory: false });
+        if (!loaded) return;
+      }
 
-        // 检查缓存
-        updateProgress(10);
-        let zipData = await getCachedZip(filename);
+      currentDatasetKey = route.dataset;
+      currentDatasetScope = route.scope;
+      document.getElementById('searchInput').value = route.query;
+      if (route.query) {
+        const term = route.query.toLowerCase();
+        renderList(fullData.filter(item => item.name.toLowerCase().includes(term) || item.id === term));
+      } else {
+        renderList(fullData.slice(0, 100));
+      }
 
-        if (zipData) {
-          // 从缓存加载
-          showProgress(t('progress_from_cache'));
-          updateProgress(50);
-          const json = await unzipFile(zipData);
-          updateProgress(90);
-          hideProgress();
-          processData(json);
-          return;
-        }
+      if (route.view !== 'map') {
+        if (document.getElementById('map-view').classList.contains('active')) hideMap(false);
+        currentRouteEntry = null;
+        return;
+      }
 
-        // 从网络下载
-        showProgress(t('progress_download'));
-        document.getElementById('status-msg').innerText = t('msg_loading') + ` (World)`;
-
-        // 构建完整 URL
-        const fullUrl = url.startsWith('http') ? url : `https://raw.githubusercontent.com/lin-alg/Wplace_Pumpkin/main/${url}`;
-
-        const response = await fetch(fullUrl);
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-        const reader = response.body.getReader();
-        const contentLength = +response.headers.get('Content-Length');
-
-        let receivedLength = 0;
-        let chunks = [];
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-
-          chunks.push(value);
-          receivedLength += value.length;
-
-          if (contentLength) {
-            // 下载进度占 0-70%
-            updateProgress((receivedLength / contentLength) * 70);
-          }
-        }
-
-        zipData = new Uint8Array(receivedLength);
-        let position = 0;
-        for (let chunk of chunks) {
-          zipData.set(chunk, position);
-          position += chunk.length;
-        }
-
-        // 解压
-        showProgress(t('progress_unzip'));
-        updateProgress(75);
-        const json = await unzipFile(zipData);
-
-        // 缓存
-        updateProgress(85);
-        await cacheZip(filename, zipData);
-
-        updateProgress(100);
-        hideProgress();
-        processData(json);
-      } catch (err) {
-        hideProgress();
-        document.getElementById('status-msg').innerText = t('msg_error') + `: ` + err.message;
-        console.error(err);
+      document.getElementById('tileLayerSelect').value = route.layer;
+      const opened = route.entry === 'all' ? showWholeMap(false) : showMap(route.entry, false);
+      if (!opened) {
+        currentRouteEntry = null;
+        writeRouteState('list', 'replace');
+        return;
+      }
+      if (mapInstance && currentTileLayerName !== route.layer) switchTileLayer(false);
+      setHeatmapMode(route.mode);
+      if (mapInstance && route.lat !== null && route.lng !== null && route.zoom !== null) {
+        mapInstance.setView([route.lat, route.lng], route.zoom, { animate: false });
       }
     }
 
@@ -1488,10 +1929,31 @@
       if (!file) return;
       document.getElementById('status-msg').innerText = t('msg_loading');
       const reader = new FileReader();
-      reader.onload = e => {
+      reader.onload = async e => {
         try {
           const json = JSON.parse(e.target.result);
+          const uploadId = window.crypto && crypto.randomUUID
+            ? crypto.randomUUID()
+            : `upload-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+          const uploadKey = `uploads/${uploadId}.json`;
+          let persisted = false;
+          try {
+            await cacheDataset(uploadKey, JSON.stringify(json), 'json');
+            persisted = true;
+          } catch (cacheError) {
+            console.warn('Could not persist uploaded dataset:', cacheError);
+          }
+          currentDatasetKey = persisted ? uploadKey : null;
+          currentDatasetScope = 'upload';
+          currentRouteEntry = null;
           processData(json);
+          if (persisted) {
+            writeRouteState('list', 'push');
+          } else {
+            clearRouteState('replace');
+            document.getElementById('status-msg').textContent = t('upload_cache_failed');
+          }
+          refreshCacheStatus();
         } catch (err) {
           document.getElementById('status-msg').innerText = t('msg_error');
         }
@@ -1546,6 +2008,7 @@
       document.getElementById('listContainer').style.display = 'block';
       document.getElementById('homeBtn').style.display = 'block';
       document.getElementById('wholeMapBtn').style.display = 'block';
+      document.getElementById('searchInput').value = '';
       renderList(fullData.slice(0, 100));
     }
 
@@ -1586,11 +2049,11 @@
 
     function performSearch() {
       const term = document.getElementById('searchInput').value.toLowerCase().trim();
-      if (!term) return renderList(fullData.slice(0, 100));
-      const result = fullData.filter(item =>
-        item.name.toLowerCase().includes(term) || item.id === term
-      );
+      const result = term
+        ? fullData.filter(item => item.name.toLowerCase().includes(term) || item.id === term)
+        : fullData.slice(0, 100);
       renderList(result);
+      writeRouteState(document.getElementById('map-view').classList.contains('active') ? 'map' : 'list', 'replace');
     }
 
     document.getElementById('searchInput').addEventListener('keypress', e => {
@@ -1602,13 +2065,16 @@
     }
 
         // 地图相关逻辑
-    function showMap(id) {
+    function showMap(id, pushRoute = true) {
       const item = fullData.find(i => i.id === id);
-      if (!item) return;
+      if (!item) return false;
+      currentRouteEntry = String(id);
+      if (pushRoute) writeRouteState('map', 'push');
       renderHeatmapData(item.places, item.name, item.pixels);
+      return true;
     }
 
-    function showWholeMap() {
+    function showWholeMap(pushRoute = true) {
       // 计算所有区块的总像素
       const placeTotals = {};
       let totalPixelsAll = 0;
@@ -1626,7 +2092,10 @@
         }
       }
 
+      currentRouteEntry = 'all';
+      if (pushRoute) writeRouteState('map', 'push');
       renderHeatmapData(placeTotals, t('whole_map_title'), totalPixelsAll);
+      return true;
     }
 
         function renderHeatmapData(placesObj, titleText, totalPixels) {
@@ -1637,11 +2106,14 @@
 
       if (!mapInstance) {
         mapInstance = L.map('map', { zoomControl: false, attributionControl: false }).setView([35, 105], 4);
+        mapInstance.createPane('heatPane');
+        mapInstance.getPane('heatPane').style.zIndex = 350;
         
-        // 默认加载 高德矢量地图
-        currentTileLayer = L.tileLayer('https://wprd0{s}.is.autonavi.com/appmaptile?x={x}&y={y}&z={z}&lang=zh_cn&size=1&scl=1&style=7', {
+        // Keep place labels off the default heatmap basemap.
+        currentTileLayer = L.tileLayer('https://wprd0{s}.is.autonavi.com/appmaptile?x={x}&y={y}&z={z}&lang=zh_cn&size=1&scl=1&style=7&ltype=3', {
           subdomains: '1234', maxZoom: 18, attribution: '&copy; 高德地图'
         }).addTo(mapInstance);
+        currentTileLayerName = 'amapClean';
 
         mapInstance.on('contextmenu', e => {
           contextMenuLoc = e.latlng;
@@ -1652,6 +2124,12 @@
         });
 
         mapInstance.on('movestart', () => document.getElementById('context-menu').style.display = 'none');
+        mapInstance.on('zoomend', updateAutoHeatmap);
+        mapInstance.on('moveend', () => {
+          if (mapView.classList.contains('active') && currentRouteEntry !== null) {
+            writeRouteState('map', 'replace');
+          }
+        });
       }
 
       setTimeout(() => mapInstance.invalidateSize(), 300);
@@ -1664,7 +2142,7 @@
       document.getElementById('mapStats').innerText = t('map_stat', { n: regionCount, t: totalPixels.toLocaleString() });
     }
 
-    function switchTileLayer() {
+    function switchTileLayer(pushRoute = true) {
       const selectVal = document.getElementById('tileLayerSelect').value;
       if (!mapInstance) return;
 
@@ -1672,17 +2150,13 @@
         mapInstance.removeLayer(currentTileLayer);
       }
 
-      if (selectVal === 'cartoLight') {
-        currentTileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-          subdomains: 'abcd', maxZoom: 20, attribution: '&copy; CARTO'
-        });
-      } else if (selectVal === 'cartoDark') {
-        currentTileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-          subdomains: 'abcd', maxZoom: 20, attribution: '&copy; CARTO'
-        });
-      } else if (selectVal === 'esriSat') {
+      if (selectVal === 'esriSat') {
         currentTileLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
           maxZoom: 18, attribution: '&copy; Esri World Imagery'
+        });
+      } else if (selectVal === 'amapClean') {
+        currentTileLayer = L.tileLayer('https://wprd0{s}.is.autonavi.com/appmaptile?x={x}&y={y}&z={z}&lang=zh_cn&size=1&scl=1&style=7&ltype=3', {
+          subdomains: '1234', maxZoom: 18, attribution: '&copy; 高德地图'
         });
       } else if (selectVal === 'amapVec') {
         currentTileLayer = L.tileLayer('https://wprd0{s}.is.autonavi.com/appmaptile?x={x}&y={y}&z={z}&lang=zh_cn&size=1&scl=1&style=7', {
@@ -1694,10 +2168,12 @@
         });
       }
 
+      currentTileLayerName = selectVal;
       currentTileLayer.addTo(mapInstance);
 
       // 重新生成热力图数据（国内源转换坐标系，海外源使用标准WGS84）
       rebuildHeatmapDataset();
+      if (pushRoute && currentRouteEntry !== null) writeRouteState('map', 'replace');
     }
 
     function rebuildHeatmapDataset() {
@@ -1705,17 +2181,21 @@
       const selectVal = document.getElementById('tileLayerSelect').value;
       const needTransform = selectVal.startsWith('amap');
 
-      if (heatLayer) mapInstance.removeLayer(heatLayer);
+      if (heatLayer) {
+        mapInstance.removeLayer(heatLayer);
+        heatLayer = null;
+      }
       if (window.currentInteractiveLayer) mapInstance.removeLayer(window.currentInteractiveLayer);
+      if (currentDensityLayer) mapInstance.removeLayer(currentDensityLayer);
+      currentDensityLayer = null;
 
-      currentHeatData = [];
-      currentMaxP = 0;
-      for (const px of Object.values(currentRawPlaces)) if (px > currentMaxP) currentMaxP = px;
-
-      const interactiveLayer = L.layerGroup().addTo(mapInstance);
-      window.currentInteractiveLayer = interactiveLayer;
+      currentMaxPixelCount = 0;
+      currentRegionPoints = [];
+      currentInteractiveMarkers = [];
 
       for (const [ridStr, px] of Object.entries(currentRawPlaces)) {
+        const pixelCount = Math.max(0, Number(px) || 0);
+        if (!pixelCount) continue;
         const rid = Number(ridStr);
         const coords = regionIdToLatLng(rid);
         
@@ -1728,69 +2208,218 @@
           lat = gcj[1];
         }
 
-        const intensity = Math.log(px + 1) * 100;
-        currentHeatData.push([lat, lng, intensity]);
-
-        L.circleMarker([lat, lng], {
-          radius: 15, stroke: false, fillColor: 'transparent', fillOpacity: 0
-        })
-          .addTo(interactiveLayer)
-          .bindPopup(`<strong>${t('col_pixels')}:</strong> ${px.toLocaleString()}`);
+        currentMaxPixelCount = Math.max(currentMaxPixelCount, pixelCount);
+        currentRegionPoints.push({
+          lat,
+          lng,
+          pixelCount,
+          gridX: rid % 512,
+          gridY: Math.floor(rid / 512)
+        });
       }
 
-      const radiusRange = document.getElementById('radiusRange');
-      const contrastRange = document.getElementById('contrastRange');
-
-      const radius = Number(radiusRange ? radiusRange.value : 30);
-      const contrast = Number(contrastRange ? contrastRange.value : 1);
-      const baseMax = Math.log(currentMaxP + 1) * 100;
-      const adjustedMax = baseMax / contrast;
-
-      if (currentHeatData.length > 0) {
-        heatLayer = L.heatLayer(currentHeatData, {
-          radius: radius, blur: 20, maxZoom: 5, minOpacity: 0.3,
-          gradient: { 0.2: '#007AFF', 0.5: '#5AC8FA', 0.8: '#FFD60A', 1.0: '#FF3B30' },
-          max: adjustedMax > 0 ? adjustedMax : 1
-        }).addTo(mapInstance);
-
-        const bounds = L.latLngBounds(currentHeatData.map(p => [p[0], p[1]]));
+      if (currentRegionPoints.length > 0) {
+        const interactiveLayer = L.layerGroup().addTo(mapInstance);
+        window.currentInteractiveLayer = interactiveLayer;
+        currentRegionPoints.sort((a, b) => a.pixelCount - b.pixelCount);
+        for (const point of currentRegionPoints) {
+          const marker = L.circleMarker([point.lat, point.lng], {
+            radius: 5,
+            color: '#ffffff',
+            weight: 1,
+            fillColor: getPixelColor(point.pixelCount),
+            fillOpacity: 0.9
+          })
+            .addTo(interactiveLayer)
+            .bindPopup(`<strong>${t('col_pixels')}:</strong> ${point.pixelCount.toLocaleString()}`);
+          if (point.pixelCount > 100000) marker.getElement()?.classList.add('high-pixel-pulse');
+          currentInteractiveMarkers.push({ marker, pixelCount: point.pixelCount });
+        }
+        updateAutoHeatmap();
+        const bounds = L.latLngBounds(currentRegionPoints.map(point => [point.lat, point.lng]));
         mapInstance.fitBounds(bounds, { padding: [100, 100] });
       }
     }
 
-        function updateHeatmapParams() {
-      const radius = Number(document.getElementById('radiusRange').value);
-      const contrast = Number(document.getElementById('contrastRange').value);
+    function getPixelColor(pixelCount) {
+      const position = Math.max(0, Math.min(1, (Math.log10(pixelCount + 1) - 2) / 3));
+      const stops = [
+        { at: 0, color: [22, 119, 210] },
+        { at: 0.3, color: [34, 184, 165] },
+        { at: 0.55, color: [255, 194, 71] },
+        { at: 0.8, color: [255, 97, 61] },
+        { at: 1, color: [197, 22, 46] }
+      ];
+      const upperIndex = stops.findIndex(stop => stop.at >= position);
+      const lower = stops[Math.max(0, upperIndex - 1)];
+      const upper = stops[Math.max(0, upperIndex)];
+      const portion = upper.at === lower.at ? 0 : (position - lower.at) / (upper.at - lower.at);
+      const channels = lower.color.map((channel, index) =>
+        Math.round(channel + (upper.color[index] - channel) * portion)
+      );
+      return `#${channels.map(channel => channel.toString(16).padStart(2, '0')).join('')}`;
+    }
 
-      document.getElementById('radiusValue').textContent = radius;
-      document.getElementById('contrastValue').textContent = contrast.toFixed(1);
-
-      if (mapInstance && currentHeatData.length > 0) {
-        if (heatLayer) mapInstance.removeLayer(heatLayer);
-
-        const baseMax = Math.log(currentMaxP + 1) * 100;
-        const adjustedMax = baseMax / contrast;
-
-        heatLayer = L.heatLayer(currentHeatData, {
-          radius: radius,
-          blur: 20,
-          maxZoom: 5,
-          minOpacity: 0.3,
-          gradient: { 0.2: '#007AFF', 0.5: '#5AC8FA', 0.8: '#FFD60A', 1.0: '#FF3B30' },
-          max: adjustedMax > 0 ? adjustedMax : 1
-        }).addTo(mapInstance);
+    function setHeatmapMode(mode) {
+      if (mode !== 'points' && mode !== 'density') return;
+      currentHeatmapMode = mode;
+      const pointsButton = document.getElementById('pointsModeBtn');
+      const densityButton = document.getElementById('densityModeBtn');
+      pointsButton.classList.toggle('active', mode === 'points');
+      densityButton.classList.toggle('active', mode === 'density');
+      pointsButton.setAttribute('aria-pressed', String(mode === 'points'));
+      densityButton.setAttribute('aria-pressed', String(mode === 'density'));
+      updateAutoHeatmap();
+      if (currentRouteEntry !== null && document.getElementById('map-view').classList.contains('active')) {
+        writeRouteState('map', 'replace');
       }
     }
 
-    function hideMap() {
+    function getDensityBlockSize(zoom) {
+      if (zoom >= 10) return 1;
+      if (zoom >= 7) return 2;
+      if (zoom >= 4) return 3;
+      return 4;
+    }
+
+    function aggregateRegionPoints(blockSize) {
+      const groups = new Map();
+      for (const point of currentRegionPoints) {
+        const cellX = Math.floor(point.gridX / blockSize);
+        const cellY = Math.floor(point.gridY / blockSize);
+        const key = `${cellX}:${cellY}`;
+        let group = groups.get(key);
+        if (!group) {
+          group = { pixelCount: 0, weightedLat: 0, weightedLng: 0, regionCount: 0 };
+          groups.set(key, group);
+        }
+        group.pixelCount += point.pixelCount;
+        group.weightedLat += point.lat * point.pixelCount;
+        group.weightedLng += point.lng * point.pixelCount;
+        group.regionCount++;
+      }
+
+      return Array.from(groups.values(), group => ({
+        pixelCount: group.pixelCount,
+        regionCount: group.regionCount,
+        lat: group.weightedLat / group.pixelCount,
+        lng: group.weightedLng / group.pixelCount
+      }));
+    }
+
+    function updateAutoHeatmap() {
+      if (!mapInstance || !currentRegionPoints.length) return;
+      if (heatLayer) {
+        mapInstance.removeLayer(heatLayer);
+        heatLayer = null;
+      }
+      const zoom = mapInstance.getZoom();
+      const densityMode = currentHeatmapMode === 'density';
+      const blockSize = getDensityBlockSize(zoom);
+      const markerScale = Math.max(0.72, Math.min(1.1, 0.72 + (zoom - 4) * 0.027));
+      if (densityMode) {
+        if (window.currentInteractiveLayer && mapInstance.hasLayer(window.currentInteractiveLayer)) {
+          mapInstance.removeLayer(window.currentInteractiveLayer);
+        }
+        const aggregatedPoints = aggregateRegionPoints(blockSize);
+        const densityData = aggregatedPoints.map(point => [
+          point.lat,
+          point.lng,
+          Math.pow(point.pixelCount, 0.72)
+        ]);
+        const bounds = mapInstance.getBounds().pad(0.15);
+        const visibleMaxWeight = aggregatedPoints.reduce((max, point) =>
+          bounds.contains([point.lat, point.lng])
+            ? Math.max(max, Math.pow(point.pixelCount, 0.72))
+            : max, 0
+        );
+        const maxWeight = visibleMaxWeight || densityData.reduce((max, point) => Math.max(max, point[2]), 1);
+        const radius = Math.max(5, Math.min(8, Math.round(4.5 + blockSize * 0.85)));
+        const maxZoom = mapInstance.getMaxZoom() || 18;
+        const zoomWeightScale = 1 / Math.pow(2, Math.max(0, Math.min(maxZoom - zoom, 12)));
+        heatLayer = L.heatLayer(densityData, {
+          radius,
+          blur: Math.max(2, Math.round(radius * 0.42)),
+          max: Math.max(0.0001, maxWeight * zoomWeightScale * 0.34),
+          maxZoom,
+          minOpacity: 0.045,
+          pane: 'heatPane',
+          gradient: {
+            0.08: '#1769b0',
+            0.3: '#16b9a8',
+            0.54: '#ffe14d',
+            0.76: '#ff842f',
+            0.92: '#f12c2c',
+            1: '#a90024'
+          }
+        }).addTo(mapInstance);
+
+        if (currentDensityLayer) mapInstance.removeLayer(currentDensityLayer);
+        currentDensityLayer = L.layerGroup();
+        aggregatedPoints.forEach(point => {
+          const highPixelPulse = point.pixelCount > 100000;
+          L.circleMarker([point.lat, point.lng], {
+            radius: highPixelPulse ? Math.max(9, radius + 1) : Math.max(8, radius),
+            color: highPixelPulse ? '#c5162e' : '#ffffff',
+            weight: highPixelPulse ? 2 : 1,
+            opacity: highPixelPulse ? 0.92 : 0.01,
+            fillColor: highPixelPulse ? '#ff304e' : '#ffffff',
+            fillOpacity: highPixelPulse ? 0.08 : 0.01,
+            highPixelPulse
+          })
+            .bindPopup(`<strong>${t('col_pixels')}:</strong> ${point.pixelCount.toLocaleString()}<br>${t('density_regions', { n: point.regionCount })}`)
+            .addTo(currentDensityLayer);
+        });
+        currentDensityLayer.addTo(mapInstance);
+        currentDensityLayer.eachLayer(marker => {
+          if (marker.options.highPixelPulse) marker.getElement()?.classList.add('high-pixel-pulse');
+        });
+      } else {
+        if (currentDensityLayer) {
+          mapInstance.removeLayer(currentDensityLayer);
+          currentDensityLayer = null;
+        }
+        if (window.currentInteractiveLayer && !mapInstance.hasLayer(window.currentInteractiveLayer)) {
+          window.currentInteractiveLayer.addTo(mapInstance);
+        }
+      }
+
+      currentInteractiveMarkers.forEach(({ marker, pixelCount }) => {
+        const relative = Math.sqrt(pixelCount / currentMaxPixelCount);
+        const markerRadius = Math.max(3, Math.min(16, (2.5 + 12 * relative) * markerScale));
+        marker.setStyle({
+          radius: markerRadius,
+          color: '#ffffff',
+          weight: 1,
+          opacity: 1,
+          fillColor: getPixelColor(pixelCount),
+          fillOpacity: 0.9
+        });
+        if (!densityMode && pixelCount > 100000) marker.getElement()?.classList.add('high-pixel-pulse');
+      });
+      document.getElementById('heatmapAutoValue').textContent = densityMode
+        ? t('density_aggregate', { size: `${blockSize}×${blockSize}` })
+        : `${Math.round(markerScale * 100)}%`;
+    }
+
+    function hideMap(pushRoute = true) {
       document.body.style.overflow = 'auto';
       document.getElementById('map-view').classList.remove('active');
       document.getElementById('context-menu').style.display = 'none';
+      currentRouteEntry = null;
+      if (pushRoute) writeRouteState('list', 'push');
     }
 
-        function goHome() {
+        function goHome(pushRoute = true) {
       // 重置数据
       fullData = [];
+      currentDatasetKey = null;
+      currentDatasetScope = 'range';
+      currentRouteEntry = null;
+      if (pushRoute) clearRouteState('push');
+      document.body.style.overflow = 'auto';
+      document.getElementById('map-view').classList.remove('active');
+      document.getElementById('context-menu').style.display = 'none';
 
       // 清空搜索框和状态信息
       document.getElementById('searchInput').value = '';
