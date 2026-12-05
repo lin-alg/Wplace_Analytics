@@ -1894,6 +1894,19 @@
       return [mgng, mglat];
     }
 
+    // GCJ-02 转 WGS84：通过正向变换迭代消除偏移
+    function gcj02ToWgs84(lng, lat) {
+      if (outOfChina(lng, lat)) return [lng, lat];
+      let wgsLng = lng;
+      let wgsLat = lat;
+      for (let i = 0; i < 3; i++) {
+        const [gcjLng, gcjLat] = wgs84ToGcj02(wgsLng, wgsLat);
+        wgsLng += lng - gcjLng;
+        wgsLat += lat - gcjLat;
+      }
+      return [wgsLng, wgsLat];
+    }
+
     function outOfChina(lng, lat) {
       return (lng < 72.004 || lng > 137.8347) || (lat < 0.8293 || lat > 55.8271);
     }
@@ -3901,8 +3914,9 @@
     }
 
     function jumpToWplace() {
-      const { lat, lng } = contextMenuLoc;
-      window.open(`https://wplace.live/?lat=${lat}&lng=${lng}&zoom=11`, '_blank');
+      let { lat, lng } = contextMenuLoc;
+      if (currentTileLayerName.startsWith('amap')) [lng, lat] = gcj02ToWgs84(lng, lat);
+      window.open(`https://wplace.live/?lat=${lat}&lng=${lng}&zoom=11`, '_blank', 'noopener,noreferrer');
       document.getElementById('context-menu').style.display = 'none';
     }
 
