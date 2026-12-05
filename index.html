@@ -1668,6 +1668,16 @@
       });
     }
 
+    async function getCachedDatasetCount() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction([STORE_NAME], 'readonly');
+        const request = transaction.objectStore(STORE_NAME).count();
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
     async function clearCachedDatasets() {
       const db = await openDB();
       return new Promise((resolve, reject) => {
@@ -1700,7 +1710,7 @@
 
     async function refreshCacheStatus() {
       try {
-        document.getElementById('cacheStatus').textContent = cacheStatusText((await getAllCachedDatasets()).length);
+        document.getElementById('cacheStatus').textContent = cacheStatusText(await getCachedDatasetCount());
       } catch (error) {
         document.getElementById('cacheStatus').textContent = t('cache_error');
       }
