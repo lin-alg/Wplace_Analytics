@@ -3585,15 +3585,15 @@
       currentTileLayerName = selectVal;
       currentTileLayer.addTo(mapInstance);
 
-      // 重新生成热力图数据（国内源转换坐标系，海外源使用标准WGS84）
-      rebuildHeatmapDataset();
+      // 重新生成热力图数据（国内源转换坐标系，海外源使用标准WGS84），保留当前视图
+      rebuildHeatmapDataset(true);
       if (pushRoute && currentRouteEntry !== null) writeRouteState('map', 'replace');
       else if (pushRoute && currentInvestigation && document.getElementById('map-view').classList.contains('active')) {
         writeInvestigationRoute('map', 'replace');
       }
     }
 
-    function rebuildHeatmapDataset() {
+    function rebuildHeatmapDataset(preserveView = false) {
       if (!currentRawPlaces) return;
       const selectVal = document.getElementById('tileLayerSelect').value;
       const needTransform = selectVal.startsWith('amap');
@@ -3655,8 +3655,10 @@
           currentInteractiveMarkers.push({ marker, pixelCount: point.pixelCount });
         }
         updateAutoHeatmap();
-        const bounds = L.latLngBounds(currentRegionPoints.map(point => [point.lat, point.lng]));
-        mapInstance.fitBounds(bounds, { padding: [100, 100] });
+        if (!preserveView) {
+          const bounds = L.latLngBounds(currentRegionPoints.map(point => [point.lat, point.lng]));
+          mapInstance.fitBounds(bounds, { padding: [100, 100] });
+        }
       }
     }
 
