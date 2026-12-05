@@ -390,6 +390,8 @@
 
     .action-btn {
       padding: 3px 8px;
+      border: 0;
+      font-family: inherit;
       font-size: 11px;
       border-radius: 12px;
       background: rgba(0, 122, 255, 0.08);
@@ -3404,18 +3406,27 @@
         div.className = `list-item ${realRank <= 3 ? 'top-3' : ''}`;
 
         const actionHtml = item.hasGeo
-          ? `<div class="action-btn" onclick="showMap('${item.id}')">${t('action_view')}</div>`
+          ? '<button type="button" class="action-btn"></button>'
           : `<div class="meta disabled-btn">${t('action_none')}</div>`;
 
         div.innerHTML = `
       <div class="rank">#${realRank}</div>
       <div>
         <div class="name">${escapeHtml(item.name)}</div>
-        <div class="meta">ID: ${item.id}</div>
+        <div class="meta">ID: ${escapeHtml(item.id)}</div>
       </div>
       <div style="text-align:right; font-family:'SF Mono', monospace; font-weight:500">${item.pixels.toLocaleString()}</div>
       <div style="text-align:center" class="action-column">${actionHtml}</div>
     `;
+
+        const actionButton = div.querySelector('.action-btn');
+        if (item.hasGeo && actionButton) {
+          actionButton.textContent = t('action_view');
+          actionButton.addEventListener('click', event => {
+            event.stopPropagation();
+            showMap(item.id);
+          });
+        }
 
         if (window.innerWidth < 600 && item.hasGeo) {
           div.onclick = () => showMap(item.id);
